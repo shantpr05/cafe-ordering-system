@@ -1,13 +1,12 @@
 import "dotenv/config";
 import express from "express";
+import { sequelize } from "./config/database";
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = Number(process.env.PORT) || 3000;
 
-// Middleware to parse JSON request bodies
 app.use(express.json());
 
-// Health check endpoint
 app.get("/health", (req, res) => {
   res.status(200).json({
     status: "success",
@@ -15,7 +14,18 @@ app.get("/health", (req, res) => {
   });
 });
 
-// Start server
-app.listen(PORT, () => {
-  console.log(`Cafe Ordering API running on http://localhost:${PORT}`);
-});
+const startServer = async () => {
+  try {
+    await sequelize.authenticate();
+    console.log("PostgreSQL connection established successfully.");
+
+    app.listen(PORT, () => {
+      console.log(`Cafe Ordering API running on http://localhost:${PORT}`);
+    });
+  } catch (error) {
+    console.error("Unable to connect to PostgreSQL:", error);
+    process.exit(1);
+  }
+};
+
+startServer();
